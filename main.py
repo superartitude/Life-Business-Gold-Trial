@@ -228,6 +228,7 @@ class user:
             self.bobao = dict_user['bobao']
             self.BANIDO = dict_user['BANIDO']
             self.forcar_nuvem = False
+            self.prefere = dict_user['prefere']
         except (ValueError, TypeError, KeyError):
             self.nome = user_padrão['nome']
             self.roupa = user_padrão['roupa']
@@ -253,6 +254,7 @@ class user:
             self.bobao = user_padrão['bobao']
             self.BANIDO = user_padrão['BANIDO']
             self.forcar_nuvem = False
+            self.prefere = user_padrão['prefere']
 
 
 #METODO PARA EVITAR CONFLITOS DE VERSÃO ANTIGA COM NOVA:
@@ -314,6 +316,10 @@ if not os.path.exists('jogador.json'): #CASO NÃO EXISTA SAVE
             salvar_dados('jogador')
             inicio = False
             break
+else:
+    from intro import logo
+    digitar(logo,velocidade=0.0009)
+    sleep(3)
 
 #DEFS PARA TRHEADS E SUAS GLOBAIS FICARÃO DAQUI PARA BAIXO:
 passou_fome = False
@@ -1323,21 +1329,15 @@ def trhead_radar():
             sleep(1.5)
 
 # MECANISMO DE PAGAMENTO
-def receber_dinheiro(quantidade):
-    if jogador.carteira <= 5_000_000:
-        teste = jogador.carteira + quantidade
-        if teste <= 5_000_000:
-            jogador.carteira += quantidade
-        elif jogador.tem_cofre:
-            jogador.cofre += quantidade
-            enviar_not(f'{VERDE}BANCO{RESET}: Direcionamos o ganho de ${quantidade:,.2f} para o {AZUL}COFRE{RESET}')
-        else:
-            enviar_not(f'{VERDE}BANCO{RESET}: Direcionamos o ganho de ${quantidade:,.2f} para o {AMARELO}BANCO{RESET}')
-            jogador.banco += quantidade
-    elif jogador.tem_cofre:
-        jogador.cofre += quantidade
+def receber_dinheiro(quantidade,preferencia=jogador.prefere):
+    teste = jogador.carteira + quantidade
+    if teste <= 5_000_000:
+        jogador.carteira += quantidade
     else:
-        jogador.banco += quantidade
+        if preferencia == 'cofre' and jogador.tem_cofre:
+            jogador.cofre += quantidade
+        else:
+            jogador.banco += quantidade
     logs.append(f'{VERDE}${quantidade:,.2f}{RESET}')
     if len(logs) >= 10:
         logs.pop(0)
@@ -1387,7 +1387,7 @@ threading.Thread(target=trhead_radar,daemon=True).start()
 
 #INFO DO JOGO:
 info_game = '''
-VERSÃO: 6
+VERSÃO: 7
 NOTA UPDATE: FINALMENTE ONLINE! Temos ranking agora para cada um competir com seus amigos. E intro!
 UPDATE FUTURO: Interações entre jogadores (online) e MAIS minigames... (porque não?)'''
 
@@ -1518,6 +1518,7 @@ def banco():
         print(f"{cor_saldo}SALDO{RESET}: {cor_val_saldo}${jogador.banco:,.2f}{RESET}{pad_saldo}| ÚLTIMO RENDIMENTO: {rend_formatado}")
         if jogador.tem_cofre:
             print(f"{AMARELO}COFRE{RESET}: {VERDE}${jogador.cofre:,.2f}{RESET}{pad_cofre}| [G] Transferir (Banco <-> Cofre)\n")
+
         linha_caracter('=',AMARELO)
         depositar = input(
             f'[1] Depositar [2] Retirar | [3] Depositar TUDO [4] Retirar TUDO\n'
@@ -1695,9 +1696,9 @@ def banco():
                 limpar()
                 centralizando_colorido(AMARELO, f'{AZUL}--TRANSFERÊNCIA--{AMARELO}')
                 print(f'{VERDE}BANCO{RESET}: {AMARELO}${jogador.banco:,.2f}{RESET}  |  {AMARELO}COFRE{RESET}: {AMARELO}${jogador.cofre:,.2f}{RESET}')
-                print(f'[1] Banco -> Cofre  |  [2] Cofre -> Banco  |  [3] TUDO Banco -> Cofre')
+                print(f'[1] Banco -> Cofre  |  [2] Cofre -> Banco  |  [3] TUDO Banco -> Cofre | [X] ALTERNAR PREFERÊNCIA DE PAGAMENTO: {f'{jogador.prefere}'.upper()} (ATUAL)')
                 linha_caracter('=', AMARELO)
-                direcao = input('[enter/sair]: ').strip()
+                direcao = input('[enter/sair]: ').strip().upper()
                 if direcao == '':
                     gerenciando_cofre = False
                     break
@@ -1743,6 +1744,13 @@ def banco():
                     else:
                         print('Sem dinheiro para transferir...')
                         sleep(2)
+
+                elif direcao == 'X':
+                    if jogador.prefere == 'banco':
+                        jogador.prefere = 'cofre'
+                    else:
+                        jogador.prefere = 'banco'
+                    salvar_dados('jogador')
 
                 else:
                     print(f'{VERMELHO}OPÇÃO INVÁLIDA!{RESET}')
