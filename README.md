@@ -16,6 +16,8 @@ Após conquistar o mundo no primeiro *Life Business Gold Trial* e perder tudo de
 * **🎵 Direção de Áudio & Imersão:** Introdução cinematográfica com trilha sonora ambientada, efeitos sonoros e suporte para o jogador adicionar suas próprias músicas na pasta `sons/`.
 * **🔄 Auto-Updater Integrado:** O jogo verifica novas versões automaticamente e realiza a atualização sem apagar o progresso salvo localmente.
 
+> **Nota sobre o código-fonte:** O arquivo `main.py` está disponível neste repositório apenas para leitura e demonstração da lógica do jogo. Os módulos auxiliares de persistência, conexão com o banco de dados em nuvem e recursos de áudio não são distribuídos em código aberto — para jogar, baixe o executável compilado na aba **[Releases](../../releases)**.
+
 ---
 
 ## 🛠️ Arquitetura & Tecnologias Utilizadas
