@@ -35,7 +35,7 @@ Este projeto foi estruturado de forma modular para separar interface, persistên
 ## 🚀 Como Jogar (Windows)
 
 1. Acesse a aba **[Releases]** aqui no GitHub.
-2. Baixe o arquivo **`LBGT2_v6.zip`** da versão mais recente.
+2. Baixe o arquivo **`LBGT2.zip`** da versão mais recente.
 3. Extraia a pasta em qualquer lugar do seu computador.
 4. Execute o **`LBGT2.exe`** e aproveite!
 
