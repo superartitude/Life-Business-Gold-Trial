@@ -1,4 +1,4 @@
-# 💰 Life Business Gold Trial 2 (LBGT 2)
+# 💰 Life Business Gold Trial 2 
 
 > **Um simulador empresarial, econômico e competitivo desenvolvido 100% em Python para terminal (CLI), com áudio multicamada, save criptografado na nuvem e Ranking Global em tempo real.**
 
