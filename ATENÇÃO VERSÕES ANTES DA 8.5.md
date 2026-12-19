@@ -1,4 +1,4 @@
-##ANÚNCIO
+#ANÚNCIO
 
 Se caso seu jogo esteja em uma versão ANTES da 8.5, siga esses passos.
 
