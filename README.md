@@ -35,9 +35,13 @@ Este projeto foi estruturado de forma modular para separar interface, persistên
 ## 🚀 Como Jogar (Windows)
 
 1. Acesse a aba **[Releases]** aqui no GitHub.
-2. Baixe o arquivo **`LBGT2.zip`** da versão mais recente.
+2. Baixe o arquivo **`Life_B_Gold_T_2.zip`** da versão mais recente.
 3. Extraia a pasta em qualquer lugar do seu computador.
-4. Execute o **`LBGT2.exe`** e aproveite!
+4. Execute o **`Life_B_Gold_T_2.exe`** e aproveite!
+
+## ATENÇÃO
+
+O jogo irá passar por diversas atualizações, então espere por mais funções, minigames, eventos e muito mais!
 
 ---
 
