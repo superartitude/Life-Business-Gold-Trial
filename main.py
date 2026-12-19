@@ -48,7 +48,7 @@ def limpar(): #o os.sla oque
 mixer.init()
 limpar()
 
-BASE_DIR = Path(sys.executable).resolve().parent if getattr(sys, "compiled", False) else Path(__file__).resolve().parent
+BASE_DIR = Path(sys.executable).resolve().parent if (getattr(sys, "frozen", False) or "__compiled__" in globals()) else Path(__file__).resolve().parent
 PASTA_SONS = BASE_DIR / "sons"
 
 
@@ -500,7 +500,8 @@ def thread_producao_fazenda():
         }
     ]
     alimentos = ['Trigo','Uva','Cevada','Algodão','Batata']
-    # O LOOP ENVOLVE TUDO!
+    TEMPO_GERAR_CONTA = 7
+    global passou_fome
     while True:
         # Tempo de espera padrão a cada ciclo
          # Quanto maior o nível, menor o tempo (mínimo de 5 segundos)
@@ -516,11 +517,20 @@ def thread_producao_fazenda():
         if not negocios['possui_empresas']['Fazenda']:
             sleep(15)
             continue
+
+        if passou_fome:
+            sleep(30)
+            continue
+
+        if negocios['cont_contas'].count('Fazenda') == 3:
+            sleep(15)
+            continue
+
         
         fazenda_ref = negocios['Fazenda']
         plantado = negocios['Fazenda']['plantado_agora']
         nivel = fazenda_ref['nivel']
-        tempo_espera = max(5, 30 - (nivel * 2))
+        tempo_espera = max(5, 18 - (nivel * 2))
         # Se não plantou nada ou o nível for 0 (proteção extra), pula o ciclo
         if plantado == 'Nenhum' or nivel == 0:
             sleep(10)
@@ -541,9 +551,9 @@ def thread_producao_fazenda():
         
         # 3. IMPACTO DA ÉPOCA DE PLANTIO NA QUANTIDADE
         if plantado == fazenda_ref['epoca_plantio']:
-            quantidade_final = int(quantidade_base * 1.5)
+            quantidade_final = int(quantidade_base * 2.5)
         else:
-            quantidade_final = int(quantidade_base * 0.5)
+            quantidade_final = int(quantidade_base * 1)
             
         # 4. IMPACTO DA ÉPOCA DE MERCADO NO PREÇO
         if plantado == fazenda_ref['epoca_mercado']:
@@ -569,12 +579,26 @@ def thread_producao_fazenda():
                 negocios['Fazenda']['estoque_alimentos'] = []
                 salvar_dados('empresa', negocios)
                 receber_dinheiro(ganho)
-                enviar_not(f'{AMARELO}FAZENDA{RESET}: A VENDA DOS ALIMENTOS TOTALIZOU EM {AMARELO}${ganho:,.2f}{RESET} EM SUA CONTA BANCÁRIA.')
+                enviar_not(f'{AMARELO}FAZENDA{RESET}: A VENDA DOS ALIMENTOS TOTALIZOU EM {AMARELO}${ganho:,.2f}{RESET}')
                 if negocios['reconhecimento_empresas']['Fazenda'] < 1000:
                     negocios['reconhecimento_empresas']['Fazenda'] += randint(0,7)
                     if negocios['reconhecimento_empresas']['Fazenda'] > 1000:
                         negocios['reconhecimento_empresas']['Fazenda'] = 1000
                 salvar_dados('jogador')
+
+        #APLICAR CONTA#
+        if TEMPO_GERAR_CONTA > 0:
+            TEMPO_GERAR_CONTA -= 1
+        else:
+            divida = (nivel * 4500) * uniform(1.8,2.9)
+            negocios['cont_contas'].append('Fazenda')
+            idx = negocios['cont_contas'].count('Fazenda')
+            negocios['valor_contas'][f'Nº{idx}| Fazenda'] = divida
+            enviar_not(f'{AZUL}ADMINISTRAÇÃO{RESET}: Nova conta recebida | Nº{idx}| Fazenda |')
+            TEMPO_GERAR_CONTA = 7
+            if idx >= 3:
+                enviar_not(f'{VERMELHO}Fazenda{RESET}: Seu limite de contas em atraso chegou.\nParando os trabalhos até pagar a dívida.')
+
         
         # 6. CHANCE DE ACIDENTE (5% de chance)
         if random() < 0.05:
@@ -611,7 +635,10 @@ def thread_Transporte():
     lucro_acidente = lucro_acidente_padrao
     adicional_acidente = adicional_acidente_padrao
     tempo_acidente = 0
-    
+
+    TEMPO_GERAR_CONTA = 7
+
+    global passou_fome
     while True:
         # 1. SEGURANÇA: Só roda se o arquivo existir
         if not os.path.exists('empresa.json'):
@@ -622,6 +649,15 @@ def thread_Transporte():
         if not negocios.get('possui_empresas', {}).get('Transportadora', False):
             sleep(15)
             continue
+
+        if passou_fome:
+            sleep(30)
+            continue
+
+        if negocios['cont_contas'].count('Trasnportadora') == 3:
+            sleep(15)
+            continue
+
 
         trasnporte_ref = negocios['Transportadora']
         seguro = trasnporte_ref['seguro']
@@ -686,11 +722,11 @@ def thread_Transporte():
             continue
         
         # LVL MAX É 10:
-        valor_entrega_base = nivel * randint(nivel * 5, (nivel * 10) + 500) 
-        valor_entrega = valor_entrega_base * 5
+        valor_entrega_base = 500
+        valor_entrega = valor_entrega_base * nivel
         valor_ganho = 0
         tempo_espera_PrCa = 0.5
-        espera = 5
+        espera = 0.1
         
         # Loop usando diretamente a referência mutável do dicionário
         for caminhao in range(trasnporte_ref['caminhoes']):
@@ -706,6 +742,21 @@ def thread_Transporte():
         receber_dinheiro(valor_ganho)
         salvar_dados('jogador')
         salvar_dados('empresa', negocios)
+
+        #APLICAR CONTA#
+        if TEMPO_GERAR_CONTA > 0:
+            TEMPO_GERAR_CONTA -= 1
+        else:
+            divida = (nivel * 10_000) * trasnporte_ref['caminhoes'] / 2
+            negocios['cont_contas'].append('Trasnportadora')
+            idx = negocios['cont_contas'].count('Trasnportadora')
+            negocios['valor_contas'][f'Nº{idx}| Trasnportadora'] = divida
+            enviar_not(f'{AZUL}ADMINISTRAÇÃO{RESET}: Nova conta recebida | Nº{idx}| Trasnportadora |')
+            TEMPO_GERAR_CONTA = 7
+            if idx >= 3:
+                enviar_not(f'{VERMELHO}Transportadora{RESET}: Seu limite de contas em atraso chegou.\nParando os trabalhos até pagar a dívida.')
+
+
 
         # ADVERSIDADES-------------------------------------------------------------------------------------#
         if tempo_acidente == 0:
@@ -1193,7 +1244,10 @@ def thread_Petrolifera():
     tempo_eventos_corrido = 0
 
     bonus_barril_evento = 0
-    
+
+    TEMPO_GERAR_CONTA = 7
+
+    global passou_fome
     while True:
         sleep(1)
         # 1. SEGURANÇA: Só roda se o arquivo existir
@@ -1203,6 +1257,14 @@ def thread_Petrolifera():
             
         # 2. SEGURANÇA: Só roda se o jogador de fato JÁ POSSUI a Petrolifera comprada
         if not negocios.get('possui_empresas', {}).get('Petrolifera', False):
+            sleep(15)
+            continue
+
+        if passou_fome:
+            sleep(30)
+            continue
+
+        if negocios['cont_contas'].count('Petrolifera') == 3:
             sleep(15)
             continue
 
@@ -1267,6 +1329,20 @@ def thread_Petrolifera():
             tempo_extrair_corrido = 0
         else:
             tempo_extrair_corrido += 1
+
+                #APLICAR CONTA#
+        
+        if TEMPO_GERAR_CONTA > 0:
+            TEMPO_GERAR_CONTA -= 1
+        else:
+            divida = (petro_lvl * 90_000) * uniform(1.8,2.9) * (posse_bombas / 2)
+            negocios['cont_contas'].append('Petrolifera')
+            idx = negocios['cont_contas'].count('Petrolifera')
+            negocios['valor_contas'][f'Nº{idx}| Petrolifera'] = divida
+            TEMPO_GERAR_CONTA = 7
+            enviar_not(f'{AZUL}ADMINISTRAÇÃO{RESET}: Nova conta recebida | Nº{idx}| Petrolifera |')
+            if idx >= 3:
+                enviar_not(f'{VERMELHO}Petrolifera{RESET}: Seu limite de contas em atraso chegou.\nParando os trabalhos até pagar a dívida.')
 
         # --- SISTEMA DE EVENTOS / ACIDENTES (Ex: 5% de chance a cada ciclo) ---
         if tempo_eventos_corrido == TEMPO_EVENTOS:
@@ -1386,10 +1462,10 @@ threading.Thread(target=trhead_radar,daemon=True).start()
 #-------------ACIMA: PARTE FUNDAMENTAL PARA O FUNCIONAMENTO DO JOGO---------------ABAIXO: MECÂNICAS DO JOGO--------------------------------#
 
 #INFO DO JOGO:
-info_game = '''
-VERSÃO: 7
-NOTA UPDATE: FINALMENTE ONLINE! Temos ranking agora para cada um competir com seus amigos. E intro!
-UPDATE FUTURO: Interações entre jogadores (online) e MAIS minigames... (porque não?)'''
+info_game = f'''
+VERSÃO: 8.5
+NOTA UPDATE: Ajustes no comportamento de código. CONTAS ADICIONADAS, fiquem atentos na prefeitura (P) Para que suas empresas não parem\nde trabalhar por excesso de dívidas!
+UPDATE FUTURO: Interações entre jogadores (online) e MAIS minigames... (porque não?) {VERMELHO}| ADIADO PARA VERSÃO 9 |{RESET}'''
 
 #RANKING ONLINE:
 def tela_ranking():
@@ -2779,20 +2855,50 @@ def BITINHOS_COINS():
                         else:
                             print('Venda cancelada.')
                             sleep(2)
-
+batidas = 0
 def mineiro_mina():
+    global batidas
     on_game = True
-    batidas = 0
     profundidade = 0
     achou = ''
-    joias = ['Diamante Negro','Diamante Azul','Diamante Terra','Prata','Ouro','Cobre','Nada']
-    probabilidade = [1, 3, 6, 10, 15, 25, 40]
-    preço_joias = {'Diamante Negro': 1_000_000,
-                   'Diamante Azul': 600_000,
-                   'Diamante Terra': 250_000,
-                   'Ouro': 25_000,
-                   'Prata': 5_000,
-                   'Cobre': 1_000}
+    joias = [
+        'Diamante Negro',
+        'Diamante Azul',
+        'Diamante Terra',
+        'Esmeralda',
+        'Rubi',
+        'Safira',
+        'Ouro',
+        'Prata',
+        'Cobre',
+        'Carvão',
+        'Nada'
+    ]
+    probabilidade = [
+        0.01,  # Diamante Negro (1 em 10.000)
+        0.03,  # Diamante Azul (3 em 10.000)
+        0.06,  # Diamante Terra (6 em 10.000)
+        0.10,  # Esmeralda (1 em 1.000)
+        0.15,  # Rubi
+        0.20,  # Safira
+        0.25,  # Ouro
+        0.30,  # Prata
+        0.40,  # Cobre
+        0.50,  # Carvão
+        98.0   # Nada
+    ]
+    preço_joias = {
+        'Diamante Negro': 950_000,
+        'Diamante Azul': 300_000,
+        'Diamante Terra': 150_000,
+        'Esmeralda': 100_000,
+        'Rubi': 40_000,
+        'Safira': 50_000,
+        'Ouro': 3_000,
+        'Prata': 1000,
+        'Cobre': 500,
+        'Carvão': 200
+    }
     while on_game:
         limpar()
         centralizando_colorido(AZUL,'CAVERNA',',')
@@ -3212,6 +3318,7 @@ def UBER():
     lvl_gasolina = 100
     valor_base_gasolina = 6.30
     while in_game:
+        limpar()
         if precisa_corrida:
             atual_local = choice(locais)
             distancia = randint(1,80)
@@ -3223,8 +3330,15 @@ def UBER():
             custo_gasolina = distancia // 3
             valor_aproximado_custo_gas = custo_gasolina + randint(1,10)
             precisa_corrida = False
-
-        limpar()
+        if not 'CARTEIRA: B' in jogador.licenças:
+            centralizando_colorido(VERMELHO,f'{RESET}| FALHA |{VERMELHO}')
+            linha_caracter(cor=VERMELHO)
+            print('Você precisa de ter uma carteira de habilitação primeiro\npara trabalhar no serviço da UBER.')
+            linha_caracter(cor=VERMELHO)
+            input('[enter/sair]').center(70,' ')
+            in_game = False
+            break
+        
         centralizando_colorido(AZUL,f'{AMARELO}UBER: CLIENTE {n_cliente}{AZUL}','-')
         print(f'NOVA CHAMADA:\nDESTINO: {atual_local}\nKM: {distancia}  | TEMPO DE VIAGEM: {tempo_rota}s\nNÍVEL DE GASOLINA (ATUAL): {lvl_gasolina}%  / CUSTO APROXIMADO DE COMBUSTÍVEL: {valor_aproximado_custo_gas}%\nVALOR A RECEBER: ${valor:,.2f}')
         linha_caracter(cor=AZUL)
@@ -3450,7 +3564,7 @@ def celular():
                 print('Não há mensagens!')
                 sleep(2)
 
-def detran():
+def prefeitura():
     def ket_cene(mensagem=True):
         limpar()
         print('Preenchendo Documentos...',end=' ',flush=True)
@@ -3470,6 +3584,15 @@ def detran():
     in_prefeitura = True
     while in_prefeitura:
         limpar()
+        if len(negocios['valor_contas']) >= 3:
+            n = len(negocios['valor_contas'])
+            condiçao = f'| {VERMELHO}[D] Contas ({n} Contas pendentes){RESET}'
+        elif negocios['valor_contas']:
+            n = len(negocios['valor_contas'])
+            condiçao = f'| {AMARELO}[D] Contas ({n} Contas pendentes){RESET}'
+        else:
+            condiçao = f'| [D] Contas'
+        
         centralizando_colorido(AMARELO,f'{AZUL}PREFEITURA{AMARELO}','^')
         print(70*'-',f'\nOlá Senhor(a): {jogador.nome}\n ')
         print(f'[1] ABRIR CNPJ: {'$100,000.00' if not jogador.cnpj else 'CRIADO'}',end='')
@@ -3479,7 +3602,8 @@ def detran():
             print(f' | [C] Cofre: {AZUL}COMPRADO{RESET}')
         else:
             print()
-        print('CONFERIR GASTOS: [L]')
+        linha_caracter(cor=AMARELO)
+        print(f'CONFERIR GASTOS: [L] {f'{condiçao}' if jogador.cnpj else ''}')
         print(f'{70*'='}\n{f'[2] RADAR DE INVESTIMENTOS: {VERMELHO}INATIVO{RESET}' if 'Notebook' in jogador.inventario and not jogador.radar else f'[2] RADAR DE INVESTIMENTOS: {AZUL}ATIVO{RESET} TEMPO RESTANTE: {jogador.tempo_radar}' if jogador.radar else ''}')
         linha_caracter()
         prf_esc = input('[ENTER/SAIR]: ').lower().strip()
@@ -3590,6 +3714,49 @@ def detran():
                 if not_esc == '0':
                     in_nota =False
                     break
+        elif prf_esc == 'd' and jogador.cnpj:
+            in_contas = True
+            while in_contas:
+                limpar()
+                centralizando_colorido(AMARELO,f'{RESET}- CONTAS -{AMARELO}')
+                linha_caracter(cor=AMARELO)
+                if not negocios['valor_contas']:
+                    print()
+                    centralizando_colorido(RESET,f'{VERDE}| SEM CONTAS |{RESET}',' ')
+                    print()
+                    input('[ENTER/SAIR]').center(70,' ')
+                    in_contas = False
+                    break
+                else:
+                    for i,(info,valor) in enumerate(negocios['valor_contas'].items(),start=1):
+                        print(f'[{i}]-CONTA {info} | ${valor:,.2f}')
+                        linha_caracter(cor=VERMELHO)
+                    print()
+                    linha_caracter(cor=AMARELO)
+                    cont_opc = input('[enter/sair]: ').strip()
+                    if cont_opc == '':
+                        in_contas = False
+                        break
+                    elif cont_opc.isdigit():
+                        idx = int(cont_opc) - 1
+                        if idx >= 0 and idx < len(negocios['valor_contas']):
+                            linha_caracter(cor=VERDE)
+                            n,valor = list(negocios['valor_contas'].items())[idx]
+                            print(f'PAGAR A CONTA {n} por ${valor:,.2f}? [S/N]: ',end='')
+                            confirm = input().strip().lower()
+                            if confirm == 's':
+                                if pagamento(valor):
+                                    print(f'{VERDE}PAGAMENTO ACEITO{RESET}')
+                                    negocios['cont_contas'].remove(n[5:])
+                                    negocios['valor_contas'].pop(n)
+                                    salvar_dados('empresa',negocios)
+                                    sleep(3)
+                                else:
+                                    print(f'{VERMELHO}SEM SALDO{RESET}')
+                                    sleep(3)
+                        else:
+                            linha_caracter(cor=VERMELHO)
+                            print(f'{VERMELHO}VALOR INVÁLIDO{RESET}')
                 
 def main_negocios():
     global negocios
@@ -4432,7 +4599,7 @@ def menu_principal():
         elif esc == 'T' and 'Telefone' in jogador.inventario:
             celular()
         elif esc == 'P':
-            detran()
+            prefeitura()
         elif esc == 'N' and jogador.cnpj:
             main_negocios()
         elif esc == 'F' and jogador.cnpj:
