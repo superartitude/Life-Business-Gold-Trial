@@ -1,11 +1,21 @@
-#ANÚNCIO
+# 📢 ANÚNCIO IMPORTANTE
 
-Se caso seu jogo esteja em uma versão ANTES da 8.5, siga esses passos.
+> ⚠️ **Atenção:** Se o seu jogo estiver em uma versão **anterior à 8.5**, siga atentamente o passo a passo abaixo para atualizar sem perder seu progresso:
 
-1. apague TUDO da sua pasta que provavelmente se chama LBGT2 (nome antigo), e deixe apenas seus saves (jogador,empresa) .json, e seu .EXE do jogo
-2. Inicie o jogo e dê o comando 'UP' no terminal para atualizar o jogo
-3. Após a instalação, você irá ver um novo .EXE chamado 'Life_B_Gold_T_2.exe'.
-4. DELETE o .EXE antigo (LBGT2), e use somente o novo (Life_B_Gold_T_2)
-5. Se divirta!
+---
 
-- Arthur R.S
+### 🛠️ Como Atualizar
+
+1. **Limpe a pasta do jogo:** Abra a pasta do jogo (que provavelmente ainda está com o nome antigo `LBGT2`) e apague **TUDO**, mantendo **apenas**:
+   * Seus arquivos de save (`jogador.json` e `empresa.json`)
+   * O executável atual do jogo (`.exe`)
+2. **Inicie a atualização:** Abra o jogo e digite o comando `UP` no terminal.
+3. **Localize o novo executável:** Após o término da instalação, um novo arquivo aparecerá na pasta: `Life_B_Gold_T_2.exe`.
+4. **Remova a versão antiga:** **Delete** o `.exe` antigo (`LBGT2`) e passe a abrir o jogo **somente** pelo novo (`Life_B_Gold_T_2.exe`).
+5. **Divirta-se!** 🎮✨
+
+---
+
+*Atenciosamente,*  
+**Arthur R.S**
+
