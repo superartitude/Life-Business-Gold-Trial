@@ -1,6 +1,6 @@
 # 📢 ANÚNCIO IMPORTANTE
 
-> ⚠️ **Atenção:** Se o seu jogo estiver em uma versão **anterior à 8.5**, siga atentamente o passo a passo abaixo para atualizar sem perder seu progresso:
+> ⚠️ **Atenção:** Se o seu jogo estiver em uma versão **anterior à 9**, siga atentamente o passo a passo abaixo para atualizar sem perder seu progresso:
 
 ---
 
